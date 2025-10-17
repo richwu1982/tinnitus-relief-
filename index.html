@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>声音治疗 - 耳鸣/脑鸣缓解与助眠</title>
+    <style>
+        :root {
+            --primary-color: #4a86e8;
+            --secondary-color: #6aa84f;
+            --accent-color: #e06666;
+            --background-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --success-color: #388e3c;
+            --warning-color: #f57c00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--background-color);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .module-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .module-title {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-color);
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .value-display {
+            width: 50px;
+            text-align: right;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn.playing {
+            background-color: var(--success-color);
+        }
+
+        .btn.paused {
+            background-color: var(--warning-color);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        input[type="number"] {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            width: 80px;
+        }
+
+        .timer-display {
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+            margin: 10px 0;
+            color: var(--primary-color);
+        }
+
+        footer {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        footer h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .instructions {
+            margin-top: 15px;
+        }
+
+        .instructions h3 {
+            color: var(--secondary-color);
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            input[type="number"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>耳鸣/脑鸣缓解系统</h1>
+            
+        </header>
+
+        <main>
+            <div class="modules-grid">
+                <!-- 正弦波发生器 -->
+                <section class="module-card">
+                    <h2 class="module-title">正弦波发生器</h2>
+                    <div class="control-group">
+                        <label for="frequency">频率: <span id="freq-value">440</span> Hz</label>
+                        <div class="slider-container">
+                            <input type="range" id="frequency" min="1" max="22000" value="440">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="panner">声道平衡: <span id="pan-value">0</span>%</label>
+                        <div class="slider-container">
+                            <input type="range" id="panner" min="-100" max="100" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="sine-volume">音量: <span id="sine-vol-value">50</span>%</label>
+                        <div class="slider-container">
+                            <input type="range" id="sine-volume" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                    
+                    <button id="sine-toggle" class="btn btn-primary">播放正弦波</button>
+                </section>
+
+                <!-- 白噪音发生器 -->
+                <section class="module-card">
+                    <h2 class="module-title">白噪音发生器</h2>
+                    <div class="control-group">
+                        <label for="noise-volume">音量: <span id="noise-vol-value">50</span>%</label>
+                        <div class="slider-container">
+                            <input type="range" id="noise-volume" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                    
+                    <button id="noise-toggle" class="btn btn-secondary">播放白噪音</button>
+                </section>
+
+                <!-- α脑波生成器 -->
+                <section class="module-card">
+                    <h2 class="module-title">α脑波生成器</h2>
+                    <div class="control-group">
+                        <label for="mp3-volume">音量: <span id="mp3-vol-value">50</span>%</label>
+                        <div class="slider-container">
+                            <input type="range" id="mp3-volume" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="input-group">
+                            <label for="play-duration">播放时长:</label>
+                            <input type="number" id="play-duration" min="1" value="30"> 秒
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="interval-duration">间隔时长:</label>
+                            <input type="number" id="interval-duration" min="1" value="5"> 秒
+                        </div>
+                    </div>
+                    
+                    <button id="mp3-toggle" class="btn btn-accent">播放音频</button>
+                </section>
+
+                <!-- 全局控制 -->
+                <section class="module-card">
+                    <h2 class="module-title">全局控制</h2>
+                    <div class="control-group">
+                        <label for="master-volume">全局音量: <span id="master-vol-value">50</span>%</label>
+                        <div class="slider-container">
+                            <input type="range" id="master-volume" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="input-group">
+                            <label for="timer-minutes">定时停止:</label>
+                            <input type="number" id="timer-minutes" min="1" value="30"> 分钟
+                        </div>
+                        
+                        <button id="timer-toggle" class="btn btn-primary">启动定时器</button>
+                        <div class="timer-display" id="timer-display">--:--</div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <h2>使用声明和说明</h2>
+            
+            <div class="instructions">
+                <h3>使用声明：</h3>
+                <p>耳鸣/脑鸣缓解器只适用于由于大脑过于活跃造成的耳鸣或脑鸣，请先去医院通过医生检查获得耳鸣/脑鸣的类型。</p>
+                
+                <h3>使用步骤：</h3>
+                
+                <h4>一、暂时缓解耳鸣声</h4>
+                <ol>
+                    <li>带上耳机，调节正弦波的频率达到接近耳鸣的声音；</li>
+                    <li>调节正弦波的声道和音量，让正弦波的声音刚好大于耳鸣的声音；</li>
+                </ol>
+                
+                <h4>二、助眠</h4>
+                <ol>
+                    <li>带上耳机，播放白噪音，并调整到合适的音量；</li>
+                    <li>播放α脑波音乐并调节音量大于正弦波的音量；</li>
+                    <li>主页调节全局音量，不可让声音的音量对耳朵造成不适感。</li>
+                </ol>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Web Audio API 初始化
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // 正弦波相关变量
+        let oscillator = null;
+        let sineGainNode = null;
+        let pannerNode = null;
+        let isSinePlaying = false;
+        
+        // 白噪音相关变量
+        let noiseSource = null;
+        let noiseGainNode = null;
+        let isNoisePlaying = false;
+        
+        // MP3播放相关变量
+        let audioElement = null;
+        let mp3GainNode = null;
+        let isMp3Playing = false;
+        
+        // 定时器变量
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let isTimerRunning = false;
+        
+        // DOM元素获取
+        const domElements = {
+            // 正弦波控制
+            frequencySlider: document.getElementById('frequency'),
+            freqValue: document.getElementById('freq-value'),
+            pannerSlider: document.getElementById('panner'),
+            panValue: document.getElementById('pan-value'),
+            sineVolumeSlider: document.getElementById('sine-volume'),
+            sineVolValue: document.getElementById('sine-vol-value'),
+            sineToggleButton: document.getElementById('sine-toggle'),
+            
+            // 白噪音控制
+            noiseVolumeSlider: document.getElementById('noise-volume'),
+            noiseVolValue: document.getElementById('noise-vol-value'),
+            noiseToggleButton: document.getElementById('noise-toggle'),
+            
+            // MP3控制
+            mp3VolumeSlider: document.getElementById('mp3-volume'),
+            mp3VolValue: document.getElementById('mp3-vol-value'),
+            playDurationInput: document.getElementById('play-duration'),
+            intervalDurationInput: document.getElementById('interval-duration'),
+            mp3ToggleButton: document.getElementById('mp3-toggle'),
+            
+            // 全局控制
+            masterVolumeSlider: document.getElementById('master-volume'),
+            masterVolValue: document.getElementById('master-vol-value'),
+            timerMinutesInput: document.getElementById('timer-minutes'),
+            timerToggleButton: document.getElementById('timer-toggle'),
+            timerDisplay: document.getElementById('timer-display')
+        };
+        
+        // 更新滑块值显示
+        function updateSliderValue(slider, valueElement) {
+            valueElement.textContent = slider.value;
+        }
+        
+        // 正弦波控制
+        domElements.frequencySlider.addEventListener('input', function() {
+            updateSliderValue(this, domElements.freqValue);
+            if (oscillator) {
+                oscillator.frequency.setValueAtTime(parseFloat(this.value), audioContext.currentTime);
+            }
+        });
+        
+        domElements.pannerSlider.addEventListener('input', function() {
+            updateSliderValue(this, domElements.panValue);
+            if (pannerNode) {
+                // 将 -100~100 映射到 -1~1
+                const panValue = parseFloat(this.value) / 100;
+                pannerNode.pan.setValueAtTime(panValue, audioContext.currentTime);
+            }
+        });
+        
+        domElements.sineVolumeSlider.addEventListener('input', function() {
+            updateSliderValue(this, domElements.sineVolValue);
+            if (sineGainNode) {
+                const volume = parseFloat(this.value) / 100;
+                sineGainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            }
+        });
+        
+        // 切换正弦波播放状态
+        domElements.sineToggleButton.addEventListener('click', function() {
+            if (!isSinePlaying) {
+                startSineWave();
+                this.textContent = '停止正弦波';
+                this.classList.add('playing');
+            } else {
+                stopSineWave();
+                this.textContent = '播放正弦波';
+                this.classList.remove('playing');
+            }
+            isSinePlaying = !isSinePlaying;
+        });
+        
+        // 开始播放正弦波
+        function startSineWave() {
+            // 如果正在播放则先停止
+            if (oscillator) {
+                oscillator.stop();
+            }
+            
+            // 创建振荡器节点
+            oscillator = audioContext.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(
+                parseFloat(domElements.frequencySlider.value), 
+                audioContext.currentTime
+            );
+            
+            // 创建声道平衡节点
+            pannerNode = audioContext.createStereoPanner();
+            const panValue = parseFloat(domElements.pannerSlider.value) / 100;
+            pannerNode.pan.setValueAtTime(panValue, audioContext.currentTime);
+            
+            // 创建增益节点（音量控制）
+            sineGainNode = audioContext.createGain();
+            const volume = parseFloat(domElements.sineVolumeSlider.value) / 100;
+            sineGainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            
+            // 连接节点: oscillator -> panner -> gain -> destination
+            oscillator.connect(pannerNode);
+            pannerNode.connect(sineGainNode);
+            sineGainNode.connect(audioContext.destination);
+            
+            // 开始播放
+            oscillator.start();
+        }
+        
+        // 停止播放正弦波
+        function stopSineWave() {
+            if (oscillator) {
+                oscillator.stop();
+                oscillator = null;
+            }
+        }
+        
+        // 白噪音控制
+        domElements.noiseVolumeSlider.addEventListener('input', function() {
+            updateSliderValue(this, domElements.noiseVolValue);
+            if (noiseGainNode) {
+                const volume = parseFloat(this.value) / 100;
+                noiseGainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            }
+        });
+        
+        // 切换白噪音播放状态
+        domElements.noiseToggleButton.addEventListener('click', function() {
+            if (!isNoisePlaying) {
+                startWhiteNoise();
+                this.textContent = '停止白噪音';
+                this.classList.add('playing');
+            } else {
+                stopWhiteNoise();
+                this.textContent = '播放白噪音';
+                this.classList.remove('playing');
+            }
+            isNoisePlaying = !isNoisePlaying;
+        });
+        
+        // 生成白噪音
+        function createWhiteNoise() {
+            const bufferSize = 2 * audioContext.sampleRate;
+            const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            
+            return noiseBuffer;
+        }
+        
+        // 开始播放白噪音
+        function startWhiteNoise() {
+            // 如果正在播放则先停止
+            if (noiseSource) {
+                noiseSource.stop();
+            }
+            
+            // 创建白噪音源
+            const noiseBuffer = createWhiteNoise();
+            noiseSource = audioContext.createBufferSource();
+            noiseSource.buffer = noiseBuffer;
+            noiseSource.loop = true;
+            
+            // 创建增益节点（音量控制）
+            noiseGainNode = audioContext.createGain();
+            const volume = parseFloat(domElements.noiseVolumeSlider.value) / 100;
+            noiseGainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            
+            // 连接节点: source -> gain -> destination
+            noiseSource.connect(noiseGainNode);
+            noiseGainNode.connect(audioContext.destination);
+            
+            // 开始播放
+            noiseSource.start();
+        }
+        
+        // 停止播放白噪音
+        function stopWhiteNoise() {
+            if (noiseSource) {
+                noiseSource.stop();
+                noiseSource = null;
+            }
+        }
+        
+        // MP3播放控制
+        domElements.mp3VolumeSlider.addEventListener('input', function() {
+            updateSliderValue(this, domElements.mp3VolValue);
+            if (audioElement) {
+                audioElement.volume = parseFloat(this.value) / 100;
+            }
+        });
+        
+        // 切换MP3播放状态
+        domElements.mp3ToggleButton.addEventListener('click', function() {
+            if (!isMp3Playing) {
+                playMp3();
+                this.textContent = '停止音频';
+                this.classList.add('playing');
+            } else {
+                stopMp3();
+                this.textContent = '播放音频';
+                this.classList.remove('playing');
+            }
+            isMp3Playing = !isMp3Playing;
+        });
+        
+        // 播放MP3
+        function playMp3() {
+            if (!audioElement) {
+                audioElement = new Audio('yp/audio.mp3');
+                audioElement.loop = true;
+                audioElement.volume = parseFloat(domElements.mp3VolumeSlider.value) / 100;
+            }
+            
+            audioElement.play().catch(e => console.error("播放失败:", e));
+        }
+        
+        // 停止播放MP3
+        function stopMp3() {
+            if (audioElement) {
+                audioElement.pause();
+                audioElement.currentTime = 0;
+            }
+        }
+        
+        // 全局音量控制
+        domElements.masterVolumeSlider.addEventListener('input', function() {
+            updateSliderValue(this, domElements.masterVolValue);
+            // 在实际应用中，这里应该控制所有音频的总输出音量
+            // 这里简化处理，只是显示数值
+        });
+        
+        // 定时器控制
+        domElements.timerToggleButton.addEventListener('click', function() {
+            if (!isTimerRunning) {
+                startTimer();
+                this.textContent = '取消定时器';
+                this.classList.add('paused');
+            } else {
+                stopTimer();
+                this.textContent = '启动定时器';
+                this.classList.remove('paused');
+            }
+            isTimerRunning = !isTimerRunning;
+        });
+        
+        // 启动定时器
+        function startTimer() {
+            // 清除现有定时器
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            // 获取设定的时间（分钟转为秒）
+            timerSeconds = parseInt(domElements.timerMinutesInput.value) * 60;
+            updateTimerDisplay();
+            
+            // 启动倒计时
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    // 时间到，停止所有音频并重置定时器
+                    stopAllAudio();
+                    stopTimer();
+                    domElements.timerToggleButton.textContent = '启动定时器';
+                    domElements.timerToggleButton.classList.remove('paused');
+                    isTimerRunning = false;
+                }
+            }, 1000);
+        }
+        
+        // 停止定时器
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            domElements.timerDisplay.textContent = '--:--';
+        }
+        
+        // 更新定时器显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            domElements.timerDisplay.textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 停止所有音频
+        function stopAllAudio() {
+            // 停止正弦波
+            if (isSinePlaying) {
+                stopSineWave();
+                domElements.sineToggleButton.textContent = '播放正弦波';
+                domElements.sineToggleButton.classList.remove('playing');
+                isSinePlaying = false;
+            }
+            
+            // 停止白噪音
+            if (isNoisePlaying) {
+                stopWhiteNoise();
+                domElements.noiseToggleButton.textContent = '播放白噪音';
+                domElements.noiseToggleButton.classList.remove('playing');
+                isNoisePlaying = false;
+            }
+            
+            // 停止MP3
+            if (isMp3Playing) {
+                stopMp3();
+                domElements.mp3ToggleButton.textContent = '播放音频';
+                domElements.mp3ToggleButton.classList.remove('playing');
+                isMp3Playing = false;
+            }
+        }
+        
+        // 初始化所有滑块值显示
+        updateSliderValue(domElements.frequencySlider, domElements.freqValue);
+        updateSliderValue(domElements.pannerSlider, domElements.panValue);
+        updateSliderValue(domElements.sineVolumeSlider, domElements.sineVolValue);
+        updateSliderValue(domElements.noiseVolumeSlider, domElements.noiseVolValue);
+        updateSliderValue(domElements.mp3VolumeSlider, domElements.mp3VolValue);
+        updateSliderValue(domElements.masterVolumeSlider, domElements.masterVolValue);
+    </script>
+</body>
+</html>
